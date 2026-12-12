@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "repo": "godseritesh.github.io",
+  "built_at": "2026-12-06T18:21:59.502269+00:00",
+  "commit": "eb9e52cd6def5c149d9e9dcefc56ea17a3821907",
+  "nodes": [
+    {
+      "id": "scripts/optimize-images.js:function:walk",
+      "file": "scripts/optimize-images.js",
+      "type": "function",
+      "name": "walk",
+      "signature": "function walk(dir, exts = ['.jpg', '.jpeg', '.png']) {",
+      "line_start": 6,
+      "line_end": 17,
+      "docstring": "Walk a directory and return image files",
+      "body_preview": "function walk(dir, exts = ['.jpg', '.jpeg', '.png']) {\n  const files = [];\n  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {\n    const full = path.join(dir, entry.name);\n    if (entry.isDirectory()) {\n      files.push(...walk(full, exts));\n    } else if (exts.includes(path.extname(entry.name).toLowerCase())) {\n      files.push(full);\n    }\n  }\n  return files;\n}",
+      "imports": [
+        "fs",
+        "path",
+        "sharp"
+      ],
+      "children": [],
+      "parents": []
+    },
+    {
+      "id": "scripts/optimize-images.js:function:processImage",
+      "file": "scripts/optimize-images.js",
+      "type": "function",
+      "name": "processImage",
+      "signature": "async function processImage(file) {",
+      "line_start": 19,
+      "line_end": 36,
+      "docstring": "",
+      "body_preview": "async function processImage(file) {\n  const dir = path.dirname(file);\n  const name = path.basename(file, path.extname(file));\n  const webpOut = path.join(dir, `${name}.webp`);\n  const avifOut = path.join(dir, `${name}.avif`);\n\n  try {\n    await sharp(file)\n      .resize({ width: 1600, withoutEnlargement: true })\n      .toFile(webpOut);\n    await sharp(file)\n      .resize({ width: 1600, withoutEnlargement: true })\n      .toFile(avifOut);\n    console.log(`Optimized: ${file} -> ${path.relative(process.cwd(), webpOut)}, ${path.relative(process.cwd(), avifOut)}`);\n  } catch (err) {\n    console.error('Failed to optimize', file, err);\n  }\n}",
+      "imports": [
+        "fs",
+        "path",
+        "sharp"
+      ],
+      "children": [],
+      "parents": []
+    },
+    {
+      "id": "scripts/optimize-images.js:function:main",
+      "file": "scripts/optimize-images.js",
+      "type": "function",
+      "name": "main",
+      "signature": "async function main() {",
+      "line_start": 38,
+      "line_end": 52,
+      "docstring": "",
+      "body_preview": "async function main() {\n  const targets = ['public', 'src/assets', 'src/images'];\n  const existing = targets.filter((t) => fs.existsSync(t));\n  if (!existing.length) {\n    console.log('No image folders found. Put images in `public/` or `src/assets/` to optimize.');\n    return;\n  }\n\n  for (const dir of existing) {\n    const imgs = walk(dir);\n    for (const img of imgs) {\n      await processImage(img);\n    }\n  }\n}",
+      "imports": [
+        "fs",
+        "path",
+        "sharp"
+      ],
+      "children": [],
+      "parents": []
+    },
+    {
+      "id": "src/App.tsx:function:ScrollToPage",
+      "file": "src/App.tsx",
+      "type": "function",
+      "name": "ScrollToPage",
+      "signature": "function ScrollToPage() {",
+      "line_start": 13,
+      "line_end": 21,
+      "docstring": "",
+      "body_preview": "function ScrollToPage() {\n  const { pathname, hash } = useLocation();\n  useEffect(() => {\n    const target = hash && document.getElementById(hash.slice(1));\n    if (target) target.scrollIntoView();\n    else window.scrollTo(0, 0);\n  }, [pathname, hash]);\n  return null;\n}",
+      "imports": [
+        "react-router-dom",
+        "./components/Navbar",
+        "./components/Footer",
+        "react",
+        "./pages/Home",
+        "./pages/About",
+        "./pages/Projects",
+        "./pages/Contact",
+        "./pages/Journey",
+        "./pages/Certifications",
+        "./index.css"
+      ],
+      "children": [],
+      "parents": []
+    },
+    {
+      "id": "src/App.tsx:function:App",
+      "file": "src/App.tsx",
+      "type": "function",
+      "name": "App",
+      "signature": "function App() {",
+      "line_start": 23,
+      "line_end": 43,
+      "docstring": "",
+      "body_preview": "function App() {\n  return (\n    <Router>\n      <div className=\"site-shell\">\n        <ScrollToPage />\n        <Navbar />\n        <main>\n          <Routes>\n            <Route path=\"/\" element={<Home />} />\n            <Route path=\"/about\" element={<About />} />\n            <Route path=\"/projects\" element={<Projects />} />\n            <Route path=\"/journey\" element={<Journey />} />\n            <Route path=\"/certifications\" element={<Certifications />} />\n            <Route path=\"/contact\" element={<Contact />} />\n          </Routes>\n        </main>\n        <Footer />\n      </div>\n    </Router>\n  );",
+      "imports": [
+        "react-router-dom",
+        "./components/Navbar",
+        "./components/Footer",
+        "react",
+        "./pages/Home",
+        "./pages/About",
+        "./pages/Projects",
+        "./pages/Contact",
+        "./pages/Journey",
+        "./pages/Certifications",
+        "./index.css"
+      ],
+      "children": [],
+      "parents": []
+    },
+    {
+      "id": "src/components/ProjectModal.tsx:function:ProjectModal",
+      "file": "src/components/ProjectModal.tsx",
+      "type": "function",
+      "name": "ProjectModal",
+      "signature": "export function ProjectModal({ isOpen, onClose, projectName, projectUrl, fallbackUrl }: ProjectModalProps) {",
+      "line_start": 12,
+      "line_end": 62,
+      "docstring": "",
+      "body_preview": "export function ProjectModal({ isOpen, onClose, projectName, projectUrl, fallbackUrl }: ProjectModalProps) {\n  const dialog = useRef<HTMLDialogElement>(null);\n  const [status, setStatus] = useState<'loading' | 'ready' | 'timedout'>('loading');\n\n  useEffect(() => {\n    const element = dialog.current;\n    if (!isOpen || !element) return;\n\n    const opener = document.activeElement;\n    element.showModal();\n    return () => {\n      element.close();\n      if (opener instanceof HTMLElement) opener.focus();\n    };\n  }, [isOpen]);\n\n  useEffect(() => {\n    if (!isOpen) return;\n    setStatus('loading');\n    const timer = window.setTimeout(() => {",
+      "imports": [
+        "lucide-react"
+      ],
+      "children": [],
+      "parents": []
+    },
+    {
+      "id": "src/pages/About.tsx:function:About",
+      "file": "src/pages/About.tsx",
+      "type": "function",
+      "name": "About",
+      "signature": "export default function About() {",
+      "line_start": 7,
+      "line_end": 65,
+      "docstring": "",
+      "body_preview": "export default function About() {\n  return (\n    <div className=\"frame page\">\n      <header className=\"page-header\">\n        <h1>About</h1>\n        <p className=\"lede\">{resume.personal.short_bio}</p>\n      </header>\n      <section id=\"experience\" className=\"split-section\">\n        <h2>Experience</h2>\n        <div className=\"stack\">\n          {resume.work_experience.map(job => (\n            <article className=\"entry\" key={job.company}>\n              <header className=\"entry-header\">\n                <h3>{job.company}</h3>\n                <p className=\"meta\">{job.dates}</p>\n              </header>\n              <p className=\"role\">{job.title}</p>\n              <ul className=\"detail-list\">{job.highlights.map(item => <li key={item}>{item}</li>)}</ul>\n            </article>\n          ))}",
+      "imports": [
+        "lucide-react",
+        "react-router-dom",
+        "../data/resumeLoader"
+      ],
+      "children": [],
+      "parents": []
+    },
+    {
+      "id": "src/pages/Certifications.tsx:function:Certifications",
+      "file": "src/pages/Certifications.tsx",
+      "type": "function",
+      "name": "Certifications",
+      "signature": "export default function Certifications() {",
+      "line_start": 3,
+      "line_end": 17,
+      "docstring": "",
+      "body_preview": "export default function Certifications() {\n  const { certifications } = getResume();\n\n  return (\n    <div className=\"frame page\">\n      <header className=\"page-header\"><h1>Certifications</h1></header>\n      <section className=\"split-section\">\n        <h2>Backend engineering</h2>\n        <ul className=\"detail-list\">\n          {certifications.map(title => <li key={title}>{title}</li>)}\n        </ul>\n      </section>\n    </div>\n  );\n}",
+      "imports": [],
+      "children": [],
+      "parents": []
+    },
+    {
+      "id": "src/pages/Contact.tsx:function:Contact",
+      "file": "src/pages/Contact.tsx",
+      "type": "function",
+      "name": "Contact",
+      "signature": "export default function Contact() {",
+      "line_start": 8,
+      "line_end": 53,
+      "docstring": "",
+      "body_preview": "export default function Contact() {\n  const [feedback, setFeedback] = useState('');\n\n  async function copyEmail() {\n    try {\n      await navigator.clipboard.writeText(personal.email);\n      setFeedback('Email address copied');\n    } catch {\n      setFeedback('Copy unavailable. You can select the email address above.');\n    }\n  }\n\n  function openDraft(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    const data = new FormData(event.currentTarget);\n    const subject = String(data.get('subject')).trim() || `Contact from ${data.get('name')}`;\n    const body = `Name: ${data.get('name')}\\r\\nEmail: ${data.get('email')}\\r\\n\\r\\n${data.get('message')}`;\n    window.location.href = `mailto:${personal.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;\n  }\n",
+      "imports": [
+        "react",
+        "react",
+        "../data/resumeLoader"
+      ],
+      "children": [],
+      "parents": []
+    },
+    {
+      "id": "src/pages/Home.tsx:function:Home",
+      "file": "src/pages/Home.tsx",
+      "type": "function",
+      "name": "Home",
+      "signature": "export default function Home() {",
+      "line_start": 26,
+      "line_end": 105,
+      "docstring": "",
+      "body_preview": "export default function Home() {\n  return (\n    <div className=\"frame\">\n      <section className=\"hero work-hero\" aria-labelledby=\"home-title\">\n        <div>\n          <p className=\"meta\">{personal.name} ? {work_experience[0].company}</p>\n          <h1 id=\"home-title\">Backend engineering for finance</h1>\n          <div className=\"actions\">\n            <Link className=\"button primary\" to=\"/#work\">See selected work <ArrowRight /></Link>\n          </div>\n        </div>\n        <figure className=\"portrait\">\n          <img src=\"./ritesh-godse-portrait.png\" alt=\"Ritesh Godse outdoors\" width={800} height={800} />\n        </figure>\n      </section>\n\n      <section id=\"work\" className=\"work-section\" aria-labelledby=\"work-title\">\n        <header>\n          <h2 id=\"work-title\">Selected work</h2>\n        </header>",
+      "imports": [
+        "lucide-react",
+        "react-router-dom",
+        "../data/resumeLoader"
+      ],
+      "children": [],
+      "parents": []
+    },
+    {
+      "id": "src/pages/Journey.tsx:function:Journey",
+      "file": "src/pages/Journey.tsx",
+      "type": "function",
+      "name": "Journey",
+      "signature": "export default function Journey() {",
+      "line_start": 17,
+      "line_end": 60,
+      "docstring": "",
+      "body_preview": "export default function Journey() {\n  return (\n    <div className=\"frame page\">\n      <header className=\"page-header\">\n        <h1>Journey</h1>\n        <p className=\"lede\">From studying AI and data science to building payment infrastructure and AI finance tools</p>\n      </header>\n      <ol className=\"timeline\">\n        {work_experience.map(job => (\n          <li key={job.company}>\n            <p className=\"meta\">{job.dates}</p>\n            <article>\n              <h2>{job.company}</h2>\n              <p className=\"role\">{job.title}</p>\n              <ul className=\"detail-list\">{job.highlights.map(item => <li key={item}>{item}</li>)}</ul>\n            </article>\n          </li>\n        ))}\n        {education.map(school => (\n          <li key={school.institution}>",
+      "imports": [
+        "lucide-react",
+        "react-router-dom",
+        "../data/resumeLoader"
+      ],
+      "children": [],
+      "parents": []
+    },
+    {
+      "id": "src/pages/Projects.tsx:function:Projects",
+      "file": "src/pages/Projects.tsx",
+      "type": "function",
+      "name": "Projects",
+      "signature": "export default function Projects() {",
+      "line_start": 8,
+      "line_end": 46,
+      "docstring": "",
+      "body_preview": "export default function Projects() {\n  const [selected, setSelected] = useState<(typeof projects)[number] | null>(null);\n\n  return (\n    <div className=\"frame page\">\n      <header className=\"page-header\">\n        <h1>Projects</h1>\n        <p className=\"lede\">Seat allocation, campus volunteering, and festival navigation</p>\n      </header>\n      {projects.map(project => (\n        <article className=\"split-section\" key={project.name}>\n          <header>\n            <h2>{project.name}</h2>\n            <p className=\"meta\">{project.stack}</p>\n          </header>\n          <div>\n            <p>{project.summary}</p>\n            <ul className=\"detail-list\">\n              {project.technical_details.map(detail => <li key={detail}>{detail}</li>)}\n            </ul>",
+      "imports": [
+        "lucide-react",
+        "../data/resumeLoader"
+      ],
+      "children": [],
+      "parents": []
+    }
+  ],
+  "edges": [],
+  "file_imports": {
+    "scripts/optimize-images.js": [
+      "fs",
+      "path",
+      "sharp"
+    ],
+    "src/App.tsx": [
+      "react-router-dom",
+      "./components/Navbar",
+      "./components/Footer",
+      "react",
+      "./pages/Home",
+      "./pages/About",
+      "./pages/Projects",
+      "./pages/Contact",
+      "./pages/Journey",
+      "./pages/Certifications",
+      "./index.css"
+    ],
+    "src/components/ProjectModal.tsx": [
+      "lucide-react"
+    ],
+    "src/pages/About.tsx": [
+      "lucide-react",
+      "react-router-dom",
+      "../data/resumeLoader"
+    ],
+    "src/pages/Certifications.tsx": [],
+    "src/pages/Contact.tsx": [
+      "react",
+      "react",
+      "../data/resumeLoader"
+    ],
+    "src/pages/Home.tsx": [
+      "lucide-react",
+      "react-router-dom",
+      "../data/resumeLoader"
+    ],
+    "src/pages/Journey.tsx": [
+      "lucide-react",
+      "react-router-dom",
+      "../data/resumeLoader"
+    ],
+    "src/pages/Projects.tsx": [
+      "lucide-react",
+      "../data/resumeLoader"
+    ]
+  },
+  "total_files": 9
+}
